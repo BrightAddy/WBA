@@ -14,6 +14,7 @@ import { Delivery } from "./routes/dashboard/Delivery.tsx";
 import { Orders } from "./routes/dashboard/Orders.tsx";
 import { AdminLayout } from "./routes/admin/Layout.tsx";
 import { Review } from "./routes/admin/Review.tsx";
+import { Refunds } from "./routes/admin/Refunds.tsx";
 import { StoreShell } from "./routes/store/StoreShell.tsx";
 import { StoreHome } from "./routes/store/StoreHome.tsx";
 import { ProductPage } from "./routes/store/ProductPage.tsx";
@@ -72,7 +73,7 @@ const router = createBrowserRouter([
     children: [
       { path: "/login", element: <Login /> },
       { path: "/onboarding", element: <Onboarding /> },
-      { path: "/admin", children: [{ index: true, element: <Review /> }, { path: "*", element: <Navigate to="/admin" replace /> }] },
+      { path: "/admin", children: [{ index: true, element: <Review /> }, { path: "refunds", element: <Refunds /> }, { path: "*", element: <Navigate to="/admin" replace /> }] },
       {
         path: "/dashboard",
         children: [

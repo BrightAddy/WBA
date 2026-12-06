@@ -215,7 +215,7 @@ export class MemoryChatClient implements ChatClient {
 
 /* ───────────────────────── Customer order updates ───────────────────────── */
 
-export type OrderUpdateKind = "paid" | "preparing" | "out_for_delivery" | "delivered" | "expired" | "cancelled";
+export type OrderUpdateKind = "paid" | "preparing" | "out_for_delivery" | "delivered" | "expired" | "cancelled" | "refund_started" | "refunded";
 
 export type CustomerNotice = {
   to: string;

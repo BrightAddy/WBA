@@ -41,6 +41,7 @@ export function createPaymentsService({
   log,
   webhookSecret,
   publicBase,
+  onRefundEvent,
 }: {
   db: Db;
   gateway: PaymentGateway;
@@ -50,6 +51,8 @@ export function createPaymentsService({
   webhookSecret: string;
   /** Origin the customer returns to after paying. */
   publicBase: string;
+  /** Receives refund.* webhooks after their signature has been checked. */
+  onRefundEvent?: (event: string, data: Record<string, unknown>) => Promise<unknown>;
 }) {
   const payerEmail = (phone: string) => {
     // Paystack insists on an email and we only have a phone: a deterministic, non-routable stand-in.
@@ -251,8 +254,12 @@ export function createPaymentsService({
   async function handleWebhook(raw: Buffer, signature: string | undefined, body: unknown): Promise<{ status: 200 | 401; outcome?: SettleOutcome | "ignored" }> {
     if (!validPaystackSignature(webhookSecret, raw, signature)) return { status: 401 };
     const b = (typeof body === "object" && body ? body : {}) as { event?: unknown; data?: Record<string, unknown> };
-    if (b.event !== "charge.success") return { status: 200, outcome: "ignored" };
     const d = b.data ?? {};
+    if (typeof b.event === "string" && b.event.startsWith("refund.") && onRefundEvent) {
+      await onRefundEvent(b.event, d);
+      return { status: 200, outcome: "ignored" };
+    }
+    if (b.event !== "charge.success") return { status: 200, outcome: "ignored" };
     const reference = typeof d.reference === "string" ? d.reference : null;
     if (!reference) return { status: 200, outcome: "ignored" };
 

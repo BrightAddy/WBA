@@ -22,12 +22,17 @@ export type VerifyResult = {
   transactionId: string | null;
 };
 
+export type RefundInput = { reference: string; amountPesewas: number; currency: string; note: string };
+export type RefundResult = { status: "pending" | "processed" | "failed"; providerRefundId: string | null };
+
 /** What the payment service needs from a provider. Swappable for tests and local dev. */
 export interface PaymentGateway {
   readonly name: string;
   initialize(input: InitializeInput): Promise<{ authorizationUrl: string }>;
   /** null = the provider has never heard of this reference. Throws when it can't be reached. */
   verify(reference: string): Promise<VerifyResult | null>;
+  /** Asks the provider to return a charge to the customer. Throws if it wasn't accepted or can't be reached. */
+  refund(input: RefundInput): Promise<RefundResult>;
 }
 
 export class PaystackGateway implements PaymentGateway {
@@ -89,6 +94,26 @@ export class PaystackGateway implements PaymentGateway {
       transactionId: d.id != null ? String(d.id) : null,
     };
   }
+
+  async refund(i: RefundInput): Promise<RefundResult> {
+    const res = await fetch("https://api.paystack.co/refund", {
+      method: "POST",
+      headers: this.headers(),
+      body: JSON.stringify({ transaction: i.reference, amount: i.amountPesewas, currency: i.currency, customer_note: i.note, merchant_note: i.note }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const json = (await res.json().catch(() => null)) as { status?: boolean; message?: string; data?: { id?: number; status?: string } } | null;
+    if (!res.ok || !json?.status) {
+      this.log.error({ status: res.status, message: json?.message, ref: i.reference }, "paystack refund failed");
+      throw new Error(`Paystack refund failed (${res.status}): ${json?.message ?? "no detail"}`);
+    }
+    const st = json.data?.status;
+    return {
+      // Paystack says "pending" or "processing" while it works; only "processed" is money delivered.
+      status: st === "processed" ? "processed" : st === "failed" ? "failed" : "pending",
+      providerRefundId: json.data?.id != null ? String(json.data.id) : null,
+    };
+  }
 }
 
 type Charge = { status: VerifyResult["status"]; amountPesewas: number; currency: string; transactionId: string; callbackUrl: string };
@@ -100,6 +125,11 @@ export class MemoryGateway implements PaymentGateway {
   readonly initCalls: InitializeInput[] = [];
   failInitialize = false;
   failVerify = false;
+  failRefund = false;
+  /** What the provider says right after accepting a refund. */
+  refundOutcome: RefundResult["status"] = "pending";
+  readonly refundCalls: RefundInput[] = [];
+  readonly refundedRefs = new Set<string>();
   protected n = 0;
 
   protected urlFor(reference: string) {
@@ -126,6 +156,17 @@ export class MemoryGateway implements PaymentGateway {
     return { status: c.status, reference, amountPesewas: c.amountPesewas, currency: c.currency, transactionId: c.transactionId };
   }
 
+  async refund(i: RefundInput): Promise<RefundResult> {
+    if (this.failRefund) throw new Error("provider down");
+    const c = this.charges.get(i.reference);
+    if (!c || c.status !== "success") throw new Error("Transaction not found or not successful");
+    // Like Paystack: a charge can't be refunded beyond its amount, so a retry can never pay out twice.
+    if (this.refundedRefs.has(i.reference)) throw new Error("Transaction has already been fully reversed");
+    this.refundCalls.push(i);
+    if (this.refundOutcome !== "failed") this.refundedRefs.add(i.reference);
+    return { status: this.refundOutcome, providerRefundId: String(7_000 + this.refundCalls.length) };
+  }
+
   /** Marks a charge as paid at the provider, optionally with a different amount or currency than was asked. */
   settle(reference: string, patch: Partial<Pick<Charge, "status" | "amountPesewas" | "currency">> = {}) {
     const c = this.charges.get(reference);
@@ -139,6 +180,7 @@ export class MemoryGateway implements PaymentGateway {
 export class DevGateway extends MemoryGateway {
   constructor(private readonly apiBase: () => string) {
     super();
+    this.refundOutcome = "processed"; // no webhook to wait for locally
   }
   protected override urlFor(reference: string) {
     return `${this.apiBase()}/api/dev/pay/${reference}`;

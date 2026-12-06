@@ -22,3 +22,32 @@ export const suspendSchema = z.object({
 });
 
 export type AdminSellerFilter = "pending" | "approved" | "suspended";
+
+/** A paid order that can't be fulfilled and has no refund yet. */
+export type AdminRefundCandidateDto = {
+  orderCode: string;
+  storeName: string;
+  customerName: string;
+  customerPhone: string;
+  amountPesewas: number;
+  why: string;
+};
+
+export type AdminRefundDto = {
+  id: string;
+  orderCode: string;
+  storeName: string;
+  customerName: string;
+  customerPhone: string;
+  amountPesewas: number;
+  /** requested = saved but not confirmed sent; pending = with Paystack; processed = done; failed. */
+  status: "requested" | "pending" | "processed" | "failed";
+  reason: string;
+  failureNote: string | null;
+  createdAt: string;
+};
+
+export const refundRequestSchema = z.object({
+  orderCode: z.string().trim().min(4).max(12),
+  reason: z.string().trim().min(3, "Give a short reason.").max(300),
+});

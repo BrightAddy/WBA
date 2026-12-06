@@ -1,4 +1,6 @@
 import type {
+  AdminRefundCandidateDto,
+  AdminRefundDto,
   AdminSellerDto,
   AdminSellerFilter,
   ApiError,
@@ -121,6 +123,9 @@ export const api = {
   adminSellers: (status: AdminSellerFilter) =>
     request<{ sellers: AdminSellerDto[]; counts: Record<AdminSellerFilter, number> }>("GET", `/admin/sellers?status=${status}`),
   adminApprove: (id: string) => request<void>("POST", `/admin/sellers/${id}/approve`, {}),
+  adminRefunds: () => request<{ awaiting: AdminRefundCandidateDto[]; refunds: AdminRefundDto[] }>("GET", "/admin/refunds"),
+  adminRefund: (orderCode: string, reason: string) => request<{ refund: { id: string; status: string } }>("POST", "/admin/refunds", { orderCode, reason }),
+  adminRetryRefund: (id: string) => request<{ refund: { id: string; status: string } }>("POST", `/admin/refunds/${id}/retry`, {}),
   adminSuspend: (id: string, reason: string) => request<void>("POST", `/admin/sellers/${id}/suspend`, { reason }),
 
   delivery: () => request<DeliveryConfigDto>("GET", "/seller/delivery"),

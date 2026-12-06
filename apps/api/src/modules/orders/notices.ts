@@ -1,12 +1,13 @@
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
+import { formatCedis } from "@kiosk/shared";
 import type { Db } from "../../db/client.ts";
 import { conversations, messages, orders } from "../../db/schema.ts";
 import type { CustomerNotifier, OrderUpdateKind } from "../../lib/whatsapp.ts";
 
-type OrderRow = Pick<typeof orders.$inferSelect, "code" | "customerId" | "customerPhone" | "fulfilment">;
+type OrderRow = Pick<typeof orders.$inferSelect, "code" | "customerId" | "customerPhone" | "fulfilment"> & { totalPesewas?: number };
 
-function wording(kind: OrderUpdateKind, o: Pick<OrderRow, "code" | "fulfilment">, store: string): string {
+function wording(kind: OrderUpdateKind, o: Pick<OrderRow, "code" | "fulfilment">, store: string, amount: string): string {
   switch (kind) {
     case "paid":
       return `✅ Payment received for order ${o.code}. ${store} will start preparing it soon.`;
@@ -20,6 +21,10 @@ function wording(kind: OrderUpdateKind, o: Pick<OrderRow, "code" | "fulfilment">
         : `📦 Order ${o.code} from ${store} has been delivered. Enjoy!`;
     case "expired":
       return `Order ${o.code} from ${store} wasn't paid in time, so it was cancelled and the items released. You can order again any time.`;
+    case "refund_started":
+      return `Order ${o.code} from ${store} was cancelled and your refund of ${amount} is on its way to your MoMo wallet.`;
+    case "refunded":
+      return `Your refund of ${amount} for order ${o.code} from ${store} has been sent. It can take a little while to show in your MoMo wallet.`;
     case "cancelled":
       return `Order ${o.code} from ${store} was cancelled by the seller.`;
   }
@@ -50,7 +55,7 @@ export function createOrderNotices({ db, notifier, log }: { db: Db; notifier: Cu
         storeName,
         code: o.code,
         kind,
-        text: wording(kind, o, storeName),
+        text: wording(kind, o, storeName, formatCedis(o.totalPesewas ?? 0)),
         windowOpen: await windowOpen(o.customerId),
       });
     } catch (err) {

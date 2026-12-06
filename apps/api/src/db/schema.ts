@@ -385,6 +385,37 @@ export const paymentEvents = pgTable(
   ],
 );
 
+/**
+ * Money going back to a customer. One live refund per order (the partial unique index);
+ * a failed one stays as history and a new one can be requested. Full order total only.
+ */
+export const refunds = pgTable(
+  "refunds",
+  {
+    id: id(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "restrict" }),
+    /** The charge being refunded (orders.payment_ref at the time). */
+    paymentRef: text("payment_ref").notNull(),
+    amountPesewas: money("amount_pesewas").notNull(),
+    /** requested (not yet confirmed sent) | pending (accepted by Paystack) | processed | failed */
+    status: text("status").notNull().default("requested"),
+    reason: text("reason").notNull(),
+    providerRefundId: text("provider_refund_id"),
+    failureNote: text("failure_note"),
+    requestedBy: uuid("requested_by").references(() => accounts.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("refunds_one_live_per_order_uq").on(t.orderId).where(sql`${t.status} <> 'failed'`),
+    index("refunds_status_idx").on(t.status, t.createdAt),
+    check("refunds_status_valid", sql`${t.status} IN ('requested','pending','processed','failed')`),
+    check("refunds_amount_pos", sql`${t.amountPesewas} > 0`),
+  ],
+);
+
 /* ───────────────────────── Conversations ───────────────────────── */
 
 export type OrderDraft = {

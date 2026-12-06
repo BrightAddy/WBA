@@ -56,7 +56,7 @@ export async function setupTestApp(opts: { assistant?: Assistant; env?: Record<s
 
 export async function resetDb(db: Db) {
   await db.execute(sql`
-    TRUNCATE audit_log, payment_events, blocklist, complaints, messages, conversations, order_events, order_items,
+    TRUNCATE audit_log, payment_events, refunds, blocklist, complaints, messages, conversations, order_events, order_items,
       orders, customers, product_variants, product_images, products, delivery_zones, sellers,
       sessions, otp_challenges, accounts RESTART IDENTITY CASCADE`);
 }

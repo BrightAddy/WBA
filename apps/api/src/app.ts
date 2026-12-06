@@ -44,6 +44,7 @@ import { createOrderNotices } from "./modules/orders/notices.ts";
 import { createExpiryService, type ExpiryService } from "./modules/orders/expiry.ts";
 import { DevGateway, PaystackGateway, type PaymentGateway } from "./modules/payments/gateway.ts";
 import { createPaymentsService, DEV_WEBHOOK_SECRET, type PaymentsService } from "./modules/payments/service.ts";
+import { createRefundsService, type RefundsService } from "./modules/refunds/service.ts";
 import { paymentRoutes } from "./modules/payments/routes.ts";
 import { webShell } from "./modules/web-shell/routes.ts";
 
@@ -60,6 +61,7 @@ declare module "fastify" {
     admin: AdminService;
     bot: BotService;
     payments: PaymentsService;
+    refunds: RefundsService;
     expiry: ExpiryService;
   }
 }
@@ -127,9 +129,19 @@ export async function buildApp({ env, db, otpSender, orderNotifier, chatClient, 
   app.decorate("store", createStoreService({ db, storage: store, paymentWindowMin: env.ORDER_PAYMENT_WINDOW_MIN, botNumber: env.WHATSAPP_BOT_NUMBER ?? null }));
   const notices = createOrderNotices({ db, notifier: customerNotices, log: app.log });
   app.decorate("orders", createOrdersService({ db, notices }));
+  app.decorate("refunds", createRefundsService({ db, gateway, notices, log: app.log }));
   app.decorate(
     "payments",
-    createPaymentsService({ db, gateway, sellerNotifier: notifier, notices, log: app.log, webhookSecret, publicBase: env.PUBLIC_URL ?? env.WEB_ORIGIN }),
+    createPaymentsService({
+      db,
+      gateway,
+      sellerNotifier: notifier,
+      notices,
+      log: app.log,
+      webhookSecret,
+      publicBase: env.PUBLIC_URL ?? env.WEB_ORIGIN,
+      onRefundEvent: (event, data) => app.refunds.handleEvent(event, data),
+    }),
   );
   app.decorate("expiry", createExpiryService({ db, payments: app.payments, notices, log: app.log }));
   let stopSweep = () => {};
