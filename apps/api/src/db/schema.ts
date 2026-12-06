@@ -293,6 +293,10 @@ export const orders = pgTable(
 
     paymentProvider: text("payment_provider"),
     paymentRef: text("payment_ref").unique(),
+    /** Hosted checkout URL for paymentRef, so a second "pay" call returns the same link. */
+    paymentUrl: text("payment_url"),
+    /** Unpaid orders are cancelled and restocked after this moment. Null on orders from before Day 5. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     deliveredAt: timestamp("delivered_at", { withTimezone: true }),
     confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
@@ -352,6 +356,33 @@ export const orderEvents = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("order_events_order_idx").on(t.orderId, t.createdAt)],
+);
+
+/**
+ * Every payment-provider event we have acted on. The unique (provider, dedupe_key)
+ * is what makes webhook replays harmless; it is written in the same transaction
+ * as the order change it caused.
+ */
+export const paymentEvents = pgTable(
+  "payment_events",
+  {
+    id: id(),
+    provider: text("provider").notNull(),
+    dedupeKey: text("dedupe_key").notNull(),
+    reference: text("reference").notNull(),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    /** paid | late_paid | needs_refund | rejected_mismatch | unknown_reference | duplicate_paid */
+    outcome: text("outcome").notNull(),
+    source: text("source").notNull(),
+    amountPesewas: integer("amount_pesewas"),
+    currency: text("currency"),
+    payload: jsonb("payload"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("payment_events_dedupe_uq").on(t.provider, t.dedupeKey),
+    index("payment_events_order_idx").on(t.orderId),
+  ],
 );
 
 /* ───────────────────────── Conversations ───────────────────────── */

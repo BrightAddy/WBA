@@ -33,7 +33,6 @@ import {
 import { sha256 } from "../../lib/crypto.ts";
 import { AppError, badRequest, conflict } from "../../lib/errors.ts";
 import type { Storage } from "../../lib/storage.ts";
-import type { OrderNotifier } from "../../lib/whatsapp.ts";
 import { imageDto } from "../catalogue/dto.ts";
 
 type Seller = typeof sellers.$inferSelect;
@@ -58,13 +57,13 @@ const notFound = (what = "store") => new AppError(404, "not_found", `That ${what
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 
-export function createStoreService({ db, storage, notifier, log, botNumber = null }: {
+export function createStoreService({ db, storage, paymentWindowMin, botNumber = null }: {
   /** Shared bot number in international digits; enables the "Chat on WhatsApp" link. */
   botNumber?: string | null;
   db: Db;
   storage: Storage;
-  notifier: OrderNotifier;
-  log: { error: (o: object, m: string) => void };
+  /** How long an unpaid order holds its stock. */
+  paymentWindowMin: number;
 }) {
   /* ───────── Visibility ───────── */
 
@@ -375,6 +374,7 @@ export function createStoreService({ db, storage, notifier, log, botNumber = nul
             customerPhone: input.customerPhone,
             note: input.note,
             clientToken: input.clientToken,
+            expiresAt: sql`now() + make_interval(mins => ${paymentWindowMin})`,
           })
           .returning({ id: orders.id, code: orders.code });
 
@@ -405,20 +405,7 @@ export function createStoreService({ db, storage, notifier, log, botNumber = nul
     }
 
     const placed = await viewByCode(seller.id, code, seller.storeName);
-    // Telling the seller must never fail the customer's order.
-    notifier
-      .orderPlaced({
-        to: seller.notifyPhone,
-        storeName: seller.storeName,
-        code: placed.code,
-        customerName: placed.customerName,
-        customerPhone: placed.customerPhone,
-        totalPesewas: placed.totalPesewas,
-        itemCount: placed.items.reduce((n, i) => n + i.quantity, 0),
-        fulfilment: placed.fulfilment,
-        zoneName: placed.zoneName,
-      })
-      .catch((err) => log.error({ err, order: placed.code }, "order notification failed"));
+    // The seller hears about the order when it is paid (payments service), not now.
     return placed;
   }
 
@@ -457,5 +444,6 @@ export function placedView(o: OrderRow, items: ItemRow[], storeName: string): Pl
     customerName: o.customerName ?? "",
     customerPhone: o.customerPhone,
     createdAt: o.createdAt.toISOString(),
+    expiresAt: o.expiresAt?.toISOString() ?? null,
   };
 }

@@ -7,7 +7,9 @@ import type {
   MeResponse,
   ProductDto,
   ProductInput,
+  PaymentStatusDto,
   PlacedOrder,
+  FulfilmentStep,
   ProductListItem,
   ProductStatus,
   PublicProduct,
@@ -107,7 +109,13 @@ export const api = {
   placeOrder: (slug: string, input: CheckoutInput) =>
     request<{ order: PlacedOrder }>("POST", `/stores/${encodeURIComponent(slug)}/orders`, input).then((r) => r.order),
 
+  payOrder: (slug: string, code: string) =>
+    request<{ authorizationUrl: string; reference: string }>("POST", `/stores/${encodeURIComponent(slug)}/orders/${code}/pay`, {}),
+  paymentStatus: (slug: string, code: string, reference: string) =>
+    request<PaymentStatusDto>("GET", `/stores/${encodeURIComponent(slug)}/orders/${code}/payment?reference=${encodeURIComponent(reference)}`),
+
   sellerOrders: () => request<{ orders: SellerOrderDto[] }>("GET", "/seller/orders").then((r) => r.orders),
+  setOrderStatus: (id: string, status: FulfilmentStep) => request<void>("POST", `/seller/orders/${id}/status`, { status }),
   cancelOrder: (id: string) => request<void>("POST", `/seller/orders/${id}/cancel`, {}),
 
   adminSellers: (status: AdminSellerFilter) =>

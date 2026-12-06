@@ -191,7 +191,7 @@ describe("quote", () => {
 });
 
 describe("placing an order", () => {
-  it("creates the order, takes the stock, snapshots the lines and tells the seller", async () => {
+  it("creates the order, takes the stock and snapshots the lines, without pinging the seller yet", async () => {
     const p = await makeProduct(t.app, kofi, { title: "Carhartt hoodie", variants: [{ size: "M", stock: 3 }] });
     const z = await zones(kofi, [{ name: "Madina", feePesewas: 1500 }]);
     const v = p.variants[0]!.id;
@@ -211,9 +211,9 @@ describe("placing an order", () => {
 
     const events = await t.db.execute(sql`SELECT to_status, actor FROM order_events`);
     expect(events.rows).toEqual([{ to_status: "pending_payment", actor: "customer" }]);
+    // The seller hears about it when it is paid (payments.test.ts), never for a mere placement.
     await new Promise((r) => setTimeout(r, 10));
-    expect(t.notifier.sent).toHaveLength(1);
-    expect(t.notifier.sent[0]).toMatchObject({ to: "+233241234567", code: o.code, totalPesewas: 18500, itemCount: 2 });
+    expect(t.notifier.sent).toHaveLength(0);
 
     // Later price edits never rewrite history.
     await t.db.execute(sql`UPDATE products SET title = 'Renamed', price_pesewas = 1`);

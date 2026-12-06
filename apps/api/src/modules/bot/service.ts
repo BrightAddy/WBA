@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { and, asc, count, desc, eq, gte, sql } from "drizzle-orm";
+import type { PaymentsService } from "../payments/service.ts";
 import { formatCedis, STORE_MENTION, type PlacedOrder } from "@kiosk/shared";
 import type { Env } from "../../env.ts";
 import type { Db } from "../../db/client.ts";
@@ -34,13 +35,15 @@ const tokenFor = (waId: string) => {
 
 export function createBotService(deps: {
   db: Db;
-  env: Pick<Env, "BOT_CUSTOMER_BURST" | "PUBLIC_URL" | "WEB_ORIGIN">;
+  env: Pick<Env, "BOT_CUSTOMER_BURST" | "PUBLIC_URL" | "WEB_ORIGIN" | "ORDER_PAYMENT_WINDOW_MIN">;
   store: StoreService;
+  /** Starts MoMo checkout for a placed order. */
+  payments: Pick<PaymentsService, "start">;
   chat: ChatClient;
   assistant: Assistant & { canTakeOrders?: boolean };
   log: { error: (o: object, m: string) => void; warn: (o: object, m: string) => void };
 }) {
-  const { db, env, store, chat, assistant, log } = deps;
+  const { db, env, store, payments, chat, assistant, log } = deps;
   const siteUrl = (env.PUBLIC_URL ?? env.WEB_ORIGIN).replace(/\/$/, "");
 
   /* ───────── Serial per customer, parallel across customers ───────── */
@@ -106,12 +109,14 @@ export function createBotService(deps: {
     return s ?? null;
   }
 
-  function receipt(o: PlacedOrder) {
+  function receipt(o: PlacedOrder, payUrl: string | null) {
     const lines = o.items.map((i) => `• ${i.quantity} × ${i.title}${i.label ? ` (${i.label})` : ""}: ${formatCedis(i.lineTotalPesewas)}`);
     const how = o.fulfilment === "pickup" ? "Pickup" : `Delivery to ${o.zoneName}: ${o.deliveryFeePesewas ? formatCedis(o.deliveryFeePesewas) : "free"}`;
     return (
       `✅ Order placed! Your code is *${o.code}*.\n${lines.join("\n")}\n${how}\n*Total: ${formatCedis(o.totalPesewas)}*\n\n` +
-      `${o.storeName} will message you to arrange payment.`
+      (payUrl
+        ? `Pay with MoMo within ${env.ORDER_PAYMENT_WINDOW_MIN} minutes to confirm it:\n${payUrl}`
+        : `We couldn't create your payment link just now. Reply here and ${o.storeName} will help.`)
     );
   }
 
@@ -228,7 +233,14 @@ export function createBotService(deps: {
           "whatsapp",
         );
         await db.update(conversations).set({ draft: null }).where(eq(conversations.id, convo.id));
-        await say(convo, msg.from, receipt(placed));
+        const payUrl = await payments.start(seller.slug, placed.code).then(
+          (r) => r.authorizationUrl,
+          (err) => {
+            log.warn({ err, order: placed.code }, "payment link failed for chat order");
+            return null;
+          },
+        );
+        await say(convo, msg.from, receipt(placed, payUrl));
       } catch (err) {
         if (!(err instanceof AppError)) throw err;
         await db.update(conversations).set({ draft: null }).where(eq(conversations.id, convo.id));

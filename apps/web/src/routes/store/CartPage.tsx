@@ -79,17 +79,28 @@ export function CartPage() {
 
   const place = useMutation({
     mutationFn: (input: CheckoutInput) => api.placeOrder(slug, input),
-    onSuccess: (order) => {
+    onSuccess: async (order) => {
       try {
         sessionStorage.setItem(`kiosk.order.${order.code}`, JSON.stringify(order));
         localStorage.setItem(CONTACT_KEY, JSON.stringify({ name: order.customerName, phone }));
       } catch {
         /* storage blocked: the confirmation page falls back to just the code */
       }
-      navigate(`/${slug}/order/${order.code}`, { replace: true });
       cart.clear();
       void qc.invalidateQueries({ queryKey: ["store"] });
       void qc.invalidateQueries({ queryKey: ["product"] });
+      // Straight on to MoMo checkout. If that can't start, the order page has a Pay button to retry.
+      try {
+        const p = await api.payOrder(slug, order.code);
+        try {
+          sessionStorage.setItem(`kiosk.pay.${order.code}`, p.reference);
+        } catch {
+          /* the return URL carries the reference anyway */
+        }
+        window.location.assign(p.authorizationUrl);
+      } catch {
+        navigate(`/${slug}/order/${order.code}`, { replace: true });
+      }
     },
     onError: (e) => {
       if (!(e instanceof RequestError)) return setFormError("Something went wrong. Try again.");
@@ -151,7 +162,7 @@ export function CartPage() {
     : problems.length
       ? "Remove unavailable items"
       : total
-        ? `Place order · ${total}`
+        ? `Pay with MoMo · ${total}`
         : "Choose your area";
 
   const button = (

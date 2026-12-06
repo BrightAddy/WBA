@@ -44,6 +44,14 @@ const schema = z
     WHATSAPP_VERIFY_TOKEN: z.string().optional().default(""),
     /** The shared bot number in international digits (233201234567), for wa.me links. */
     WHATSAPP_BOT_NUMBER: z.string().regex(/^\d{8,15}$/, "digits only, e.g. 233201234567").optional(),
+    /** Template for order progress messages sent outside the 24h window. Body: order code, store name, status line. */
+    WHATSAPP_STATUS_TEMPLATE: z.string().default("kiosk_order_update"),
+    /** Paystack secret key (sk_test_… or sk_live_…). Signs webhooks and authorises API calls. Blank = local dev gateway. */
+    PAYSTACK_SECRET_KEY: z.string().optional().default(""),
+    /** How long an unpaid order holds its stock before it is cancelled and restocked. */
+    ORDER_PAYMENT_WINDOW_MIN: z.coerce.number().int().min(5).max(24 * 60).default(30),
+    /** How often the expiry sweep runs. 0 turns the in-process timer off (tests, or an external scheduler). */
+    ORDER_SWEEP_INTERVAL_SEC: z.coerce.number().int().min(0).default(60),
     /** Blank = the assistant falls back to simple built-in replies. */
     ANTHROPIC_API_KEY: z.string().optional().default(""),
     ANTHROPIC_MODEL: z.string().default("claude-haiku-5-5"),
@@ -56,6 +64,13 @@ const schema = z
         code: "custom",
         message: "WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN are required in production (webhook must be signed).",
         path: ["WHATSAPP_APP_SECRET"],
+      });
+    }
+    if (env.NODE_ENV === "production" && !env.PAYSTACK_SECRET_KEY) {
+      ctx.addIssue({
+        code: "custom",
+        message: "PAYSTACK_SECRET_KEY is required in production (the dev payment gateway must never run live).",
+        path: ["PAYSTACK_SECRET_KEY"],
       });
     }
     if (env.NODE_ENV === "production" && !(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID)) {

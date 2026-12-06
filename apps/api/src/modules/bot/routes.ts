@@ -1,26 +1,13 @@
 import type { FastifyPluginAsync } from "fastify";
 import { safeEqual } from "../../lib/crypto.ts";
+import { keepRawBody } from "../../lib/raw-body.ts";
 import { parseWebhook, validSignature } from "./parse.ts";
-
-declare module "fastify" {
-  interface FastifyRequest {
-    rawBody?: Buffer;
-  }
-}
 
 /** Meta's webhook: GET proves we own the URL, POST delivers messages. Authenticated by signature, not cookie. */
 export const botRoutes: FastifyPluginAsync = async (app) => {
   await app.register(
     async (hook) => {
-      // Meta signs the exact bytes, so keep them next to the parsed body.
-      hook.addContentTypeParser("application/json", { parseAs: "buffer" }, (req, body, done) => {
-        req.rawBody = body as Buffer;
-        try {
-          done(null, (body as Buffer).length ? JSON.parse((body as Buffer).toString("utf8")) : {});
-        } catch (err) {
-          done(Object.assign(err as Error, { statusCode: 400 }), undefined);
-        }
-      });
+      keepRawBody(hook);
 
       hook.get("/whatsapp", async (req, reply) => {
         const q = req.query as Record<string, string | undefined>;

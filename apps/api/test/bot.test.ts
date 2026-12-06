@@ -313,7 +313,8 @@ describe("ordering in chat", () => {
     expect(t.chat.last()).toContain(`*${o!.code}*`);
     expect(t.chat.last()).toContain("*Total: GH₵185*");
     expect((await rows<{ stock: number }>(sql`SELECT stock FROM product_variants WHERE id = ${hoodie.variants[0]!.id}`))[0]!.stock).toBe(1);
-    expect(t.notifier.sent).toHaveLength(1);
+    expect(t.notifier.sent).toHaveLength(0); // the seller hears at payment, not at placement
+    expect(t.chat.last()).toMatch(/Pay with MoMo within 30 minutes[\s\S]*https:\/\/checkout\.test\/bv[0-9a-f]{24}/);
     expect((await rows<{ draft: unknown }>(sql`SELECT draft FROM conversations`))[0]!.draft).toBeNull();
     expect(queue).toHaveLength(0);
   });

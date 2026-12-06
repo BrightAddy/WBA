@@ -7,8 +7,9 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.ts";
 import { createDb, type Db } from "../src/db/client.ts";
 import { loadEnv } from "../src/env.ts";
-import { MemoryChatClient, MemoryOrderNotifier, MemoryOtpSender } from "../src/lib/whatsapp.ts";
+import { MemoryChatClient, MemoryCustomerNotifier, MemoryOrderNotifier, MemoryOtpSender } from "../src/lib/whatsapp.ts";
 import type { Assistant } from "../src/modules/bot/assistant.ts";
+import { MemoryGateway } from "../src/modules/payments/gateway.ts";
 import { LocalStorage } from "../src/lib/storage.ts";
 
 export const ORIGIN = "http://localhost:5173";
@@ -16,8 +17,9 @@ const TEST_DB_URL = process.env.TEST_DATABASE_URL ?? "postgres://kiosk:kiosk@loc
 
 export const WA_SECRET = "test-app-secret";
 export const WA_VERIFY = "test-verify-token";
+export const PAYSTACK_SECRET = "sk_test_unit";
 
-export async function setupTestApp(opts: { assistant?: Assistant; env?: Record<string, string> } = {}) {
+export async function setupTestApp(opts: { assistant?: Assistant; env?: Record<string, string>; devGateway?: boolean } = {}) {
   const env = loadEnv({
     NODE_ENV: "test",
     DATABASE_URL: TEST_DB_URL,
@@ -27,6 +29,7 @@ export async function setupTestApp(opts: { assistant?: Assistant; env?: Record<s
     WHATSAPP_APP_SECRET: WA_SECRET,
     WHATSAPP_VERIFY_TOKEN: WA_VERIFY,
     WHATSAPP_BOT_NUMBER: "233201234567",
+    PAYSTACK_SECRET_KEY: PAYSTACK_SECRET,
     ...opts.env,
   });
   const { db, pool } = createDb(TEST_DB_URL);
@@ -34,22 +37,26 @@ export async function setupTestApp(opts: { assistant?: Assistant; env?: Record<s
   const storage = new LocalStorage(mkdtempSync(join(tmpdir(), "kiosk-media-")));
   const notifier = new MemoryOrderNotifier();
   const chat = new MemoryChatClient();
+  const customer = new MemoryCustomerNotifier();
+  const gateway = new MemoryGateway();
   const app = await buildApp({
     env,
     db,
     otpSender: sender,
     orderNotifier: notifier,
     chatClient: chat,
+    customerNotifier: customer,
+    ...(!opts.devGateway && { paymentGateway: gateway }),
     ...(opts.assistant && { assistant: opts.assistant }),
     storage,
     logger: false,
   });
-  return { app, db, pool, sender, storage, notifier, chat };
+  return { app, db, pool, sender, storage, notifier, chat, customer, gateway };
 }
 
 export async function resetDb(db: Db) {
   await db.execute(sql`
-    TRUNCATE audit_log, blocklist, complaints, messages, conversations, order_events, order_items,
+    TRUNCATE audit_log, payment_events, blocklist, complaints, messages, conversations, order_events, order_items,
       orders, customers, product_variants, product_images, products, delivery_zones, sellers,
       sessions, otp_challenges, accounts RESTART IDENTITY CASCADE`);
 }

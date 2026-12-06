@@ -159,6 +159,8 @@ export type PlacedOrder = {
   customerName: string;
   customerPhone: string;
   createdAt: string;
+  /** When an unpaid order is released. Null for orders from before payments existed. */
+  expiresAt: string | null;
 };
 
 /* ───────────────────────── Seller order view ───────────────────────── */
@@ -171,6 +173,13 @@ export type SellerOrderDto = PlacedOrder & {
   note: string | null;
   channel: "storefront" | "whatsapp";
 };
+
+/** Where a paying customer is in checkout, as the return page sees it. */
+export type PaymentStatusDto = { status: "pending" | "paid" | "cancelled" };
+
+/** Fulfilment steps a seller can move a paid order through. */
+export const FULFILMENT_STEPS = ["preparing", "out_for_delivery", "delivered"] as const;
+export type FulfilmentStep = (typeof FULFILMENT_STEPS)[number];
 
 /** Store accent colours are free-form hex; pick readable text for them. */
 export function readableInk(hex: string): "#0e0e0c" | "#ffffff" {

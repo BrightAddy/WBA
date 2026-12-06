@@ -11,12 +11,15 @@ import type { Db } from "./db/client.ts";
 import { AppError } from "./lib/errors.ts";
 import {
   ConsoleChatClient,
+  ConsoleCustomerNotifier,
   ConsoleOrderNotifier,
   ConsoleOtpSender,
   WhatsAppChatClient,
+  WhatsAppCustomerNotifier,
   WhatsAppOrderNotifier,
   WhatsAppOtpSender,
   type ChatClient,
+  type CustomerNotifier,
   type OrderNotifier,
   type OtpSender,
 } from "./lib/whatsapp.ts";
@@ -37,6 +40,11 @@ import { adminRoutes } from "./modules/admin/routes.ts";
 import { createBotService, type BotService } from "./modules/bot/service.ts";
 import { botRoutes } from "./modules/bot/routes.ts";
 import { ClaudeAssistant, RuleAssistant, type Assistant } from "./modules/bot/assistant.ts";
+import { createOrderNotices } from "./modules/orders/notices.ts";
+import { createExpiryService, type ExpiryService } from "./modules/orders/expiry.ts";
+import { DevGateway, PaystackGateway, type PaymentGateway } from "./modules/payments/gateway.ts";
+import { createPaymentsService, DEV_WEBHOOK_SECRET, type PaymentsService } from "./modules/payments/service.ts";
+import { paymentRoutes } from "./modules/payments/routes.ts";
 import { webShell } from "./modules/web-shell/routes.ts";
 
 declare module "fastify" {
@@ -51,12 +59,14 @@ declare module "fastify" {
     orders: OrdersService;
     admin: AdminService;
     bot: BotService;
+    payments: PaymentsService;
+    expiry: ExpiryService;
   }
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 /** Paths called by third parties (Meta, Paystack) that authenticate by signature instead. */
-const ORIGIN_EXEMPT = [/^\/api\/webhooks\//];
+const ORIGIN_EXEMPT = [/^\/api\/webhooks\//, /^\/api\/dev\//];
 
 export type BuildOptions = {
   env: Env;
@@ -64,12 +74,14 @@ export type BuildOptions = {
   otpSender?: OtpSender;
   orderNotifier?: OrderNotifier;
   chatClient?: ChatClient;
+  customerNotifier?: CustomerNotifier;
+  paymentGateway?: PaymentGateway;
   assistant?: Assistant;
   storage?: Storage;
   logger?: boolean;
 };
 
-export async function buildApp({ env, db, otpSender, orderNotifier, chatClient, assistant, storage, logger = true }: BuildOptions): Promise<FastifyInstance> {
+export async function buildApp({ env, db, otpSender, orderNotifier, chatClient, customerNotifier, paymentGateway, assistant, storage, logger = true }: BuildOptions): Promise<FastifyInstance> {
   const app = Fastify({
     logger: logger
       ? env.NODE_ENV === "development"
@@ -91,6 +103,14 @@ export async function buildApp({ env, db, otpSender, orderNotifier, chatClient, 
   const chat =
     chatClient ??
     (env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID ? new WhatsAppChatClient(env, app.log) : new ConsoleChatClient(app.log));
+  const customerNotices =
+    customerNotifier ??
+    (env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID ? new WhatsAppCustomerNotifier(env, chat, app.log) : new ConsoleCustomerNotifier(app.log));
+  // Without a Paystack key (never in production, see env.ts) payments run against a local stand-in.
+  const gateway =
+    paymentGateway ??
+    (env.PAYSTACK_SECRET_KEY ? new PaystackGateway(env, app.log) : new DevGateway(() => `http://localhost:${env.PORT}`));
+  const webhookSecret = env.PAYSTACK_SECRET_KEY || (env.NODE_ENV === "production" ? "" : DEV_WEBHOOK_SECRET);
   const brain =
     assistant ??
     (env.ANTHROPIC_API_KEY
@@ -104,10 +124,21 @@ export async function buildApp({ env, db, otpSender, orderNotifier, chatClient, 
   app.decorate("storage", store);
   app.decorate("catalogue", createCatalogueService({ db, storage: store }));
   app.decorate("delivery", createDeliveryService({ db }));
-  app.decorate("store", createStoreService({ db, storage: store, notifier, log: app.log, botNumber: env.WHATSAPP_BOT_NUMBER ?? null }));
-  app.decorate("orders", createOrdersService({ db }));
+  app.decorate("store", createStoreService({ db, storage: store, paymentWindowMin: env.ORDER_PAYMENT_WINDOW_MIN, botNumber: env.WHATSAPP_BOT_NUMBER ?? null }));
+  const notices = createOrderNotices({ db, notifier: customerNotices, log: app.log });
+  app.decorate("orders", createOrdersService({ db, notices }));
+  app.decorate(
+    "payments",
+    createPaymentsService({ db, gateway, sellerNotifier: notifier, notices, log: app.log, webhookSecret, publicBase: env.PUBLIC_URL ?? env.WEB_ORIGIN }),
+  );
+  app.decorate("expiry", createExpiryService({ db, payments: app.payments, notices, log: app.log }));
+  let stopSweep = () => {};
+  app.addHook("onReady", async () => {
+    stopSweep = app.expiry.startTimer(env.NODE_ENV === "test" ? 0 : env.ORDER_SWEEP_INTERVAL_SEC);
+  });
+  app.addHook("onClose", async () => stopSweep());
   app.decorate("admin", createAdminService({ db }));
-  app.decorate("bot", createBotService({ db, env, store: app.store, chat, assistant: brain, log: app.log }));
+  app.decorate("bot", createBotService({ db, env, store: app.store, payments: app.payments, chat, assistant: brain, log: app.log }));
   app.addHook("onClose", async () => app.bot.idle());
 
   await app.register(helmet, { contentSecurityPolicy: false });
@@ -164,6 +195,7 @@ export async function buildApp({ env, db, otpSender, orderNotifier, chatClient, 
       await api.register(authRoutes);
       await api.register(sellerRoutes);
       await api.register(storeRoutes);
+      await api.register(paymentRoutes, { gateway, webhookSecret });
       await api.register(sellerDashboardRoutes, { prefix: "/seller" });
       await api.register(adminRoutes, { prefix: "/admin" });
       await api.register(botRoutes);

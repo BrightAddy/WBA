@@ -212,3 +212,84 @@ export class MemoryChatClient implements ChatClient {
     return list.at(-1)?.body;
   }
 }
+
+/* ───────────────────────── Customer order updates ───────────────────────── */
+
+export type OrderUpdateKind = "paid" | "preparing" | "out_for_delivery" | "delivered" | "expired" | "cancelled";
+
+export type CustomerNotice = {
+  to: string;
+  storeName: string;
+  code: string;
+  kind: OrderUpdateKind;
+  /** One line, no newlines: it doubles as the template's third variable. */
+  text: string;
+  /** True when the customer messaged our number in the last 24h, so free text is allowed. */
+  windowOpen: boolean;
+};
+
+/** Tells a customer where their order is. Failures never undo the change that caused them. */
+export interface CustomerNotifier {
+  send(n: CustomerNotice): Promise<void>;
+}
+
+/**
+ * Free text inside the 24h window, otherwise a utility template (business-initiated
+ * messages outside it must be templates). Template body variables, in order:
+ * order code, store name, status line. Not yet exercised against Meta.
+ */
+export class WhatsAppCustomerNotifier implements CustomerNotifier {
+  constructor(
+    private readonly env: Pick<Env, "WHATSAPP_TOKEN" | "WHATSAPP_PHONE_NUMBER_ID" | "WHATSAPP_STATUS_TEMPLATE" | "WHATSAPP_OTP_TEMPLATE_LANG" | "WHATSAPP_GRAPH_VERSION">,
+    private readonly chat: ChatClient,
+    private readonly log: FastifyBaseLogger,
+  ) {}
+
+  async send(n: CustomerNotice): Promise<void> {
+    if (n.windowOpen) {
+      await this.chat.sendText(n.to, n.text);
+      return;
+    }
+    const url = `https://graph.facebook.com/${this.env.WHATSAPP_GRAPH_VERSION}/${this.env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
+    const text = (t: string) => ({ type: "text", text: t });
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${this.env.WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: n.to.replace(/^\+/, ""),
+        type: "template",
+        template: {
+          name: this.env.WHATSAPP_STATUS_TEMPLATE,
+          language: { code: this.env.WHATSAPP_OTP_TEMPLATE_LANG },
+          components: [{ type: "body", parameters: [text(n.code), text(n.storeName), text(n.text)] }],
+        },
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      this.log.error({ status: res.status, detail, order: n.code }, "whatsapp customer notice failed");
+      throw new Error(`WhatsApp send failed (${res.status})`);
+    }
+  }
+}
+
+export class ConsoleCustomerNotifier implements CustomerNotifier {
+  constructor(private readonly log: FastifyBaseLogger) {}
+  async send(n: CustomerNotice) {
+    this.log.warn(`\n  [order update → ${n.to}${n.windowOpen ? "" : " (template)"}] ${n.text}\n`);
+  }
+}
+
+export class MemoryCustomerNotifier implements CustomerNotifier {
+  readonly sent: CustomerNotice[] = [];
+  fail = false;
+  async send(n: CustomerNotice) {
+    if (this.fail) throw new Error("send failed");
+    this.sent.push(n);
+  }
+  kinds(code?: string) {
+    return this.sent.filter((n) => !code || n.code === code).map((n) => n.kind);
+  }
+}

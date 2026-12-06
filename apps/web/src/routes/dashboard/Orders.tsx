@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { formatCedis, formatGhanaPhone, type SellerOrderDto } from "@kiosk/shared";
+import { formatCedis, formatGhanaPhone, type FulfilmentStep, type SellerOrderDto } from "@kiosk/shared";
 import { api, RequestError } from "../../lib/api.ts";
 import { Button } from "../../components/ui.tsx";
 import { Page } from "./Layout.tsx";
@@ -16,6 +16,14 @@ const STATUS: Record<string, { label: string; tone: string }> = {
   refunded: { label: "Refunded", tone: "bg-sunken text-faint" },
 };
 
+/** The one step a seller can take next. Pickup has no delivery leg. */
+function nextStep(o: SellerOrderDto): { to: FulfilmentStep; label: string } | null {
+  if (o.status === "paid") return { to: "preparing", label: "Start preparing" };
+  if (o.status === "preparing") return o.fulfilment === "pickup" ? { to: "delivered", label: "Mark collected" } : { to: "out_for_delivery", label: "Out for delivery" };
+  if (o.status === "out_for_delivery") return { to: "delivered", label: "Mark delivered" };
+  return null;
+}
+
 const when = new Intl.DateTimeFormat("en-GH", { dateStyle: "medium", timeStyle: "short" });
 
 export function Orders() {
@@ -29,7 +37,7 @@ export function Orders() {
         <p className="text-muted">Couldn't load your orders. Check your connection and reload.</p>
       ) : orders.data.length === 0 ? (
         <p className="max-w-[44ch] text-muted">
-          No orders yet. When a customer checks out on your store, the order shows up here and you get a WhatsApp message.
+          No orders yet. When a customer pays on your store, the order shows up here and you get a WhatsApp message.
         </p>
       ) : (
         <ul className="space-y-4">
@@ -53,6 +61,12 @@ function OrderCard({ order: o }: { order: SellerOrderDto }) {
       void qc.invalidateQueries({ queryKey: ["products"] });
     },
   });
+  const advance = useMutation({
+    mutationFn: (to: FulfilmentStep) => api.setOrderStatus(o.id, to),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["orders"] }),
+  });
+  const next = nextStep(o);
+  const minsLeft = o.status === "pending_payment" && o.expiresAt ? Math.max(0, Math.ceil((Date.parse(o.expiresAt) - Date.now()) / 60_000)) : null;
   const status = STATUS[o.status] ?? { label: o.status, tone: "bg-sunken" };
 
   return (
@@ -108,8 +122,23 @@ function OrderCard({ order: o }: { order: SellerOrderDto }) {
         )}
       </dl>
 
+      {next && (
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+          <Button className="!h-10" busy={advance.isPending} onClick={() => advance.mutate(next.to)}>
+            {next.label}
+          </Button>
+          <span className="text-sm text-muted">The customer is told on WhatsApp.</span>
+          {advance.error instanceof RequestError && <span className="w-full text-sm text-danger">{advance.error.message}</span>}
+        </div>
+      )}
+
       {o.status === "pending_payment" && (
         <div className="mt-5 border-t border-line pt-4">
+          {minsLeft !== null && (
+            <p className="mb-3 text-sm text-muted">
+              {minsLeft > 0 ? `Released in about ${minsLeft} min if unpaid.` : "Payment window closed; this will be released shortly."}
+            </p>
+          )}
           {confirming ? (
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-sm text-muted">Cancel this order and put the items back in stock?</span>

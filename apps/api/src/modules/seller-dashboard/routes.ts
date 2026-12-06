@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { deliverySettingsSchema, productInputSchema, productStatusSchema, zonesInputSchema } from "@kiosk/shared";
+import { FULFILMENT_STEPS, deliverySettingsSchema, productInputSchema, productStatusSchema, zonesInputSchema } from "@kiosk/shared";
 import { AppError, badRequest, fromZod } from "../../lib/errors.ts";
 import { MAX_UPLOAD_BYTES } from "../../lib/images.ts";
 import { requireAuth } from "../../plugins/auth.ts";
@@ -101,6 +101,13 @@ export async function sellerDashboardRoutes(app: FastifyInstance) {
   app.post("/orders/:id/cancel", async (req, reply) => {
     const { id } = parse(idParam, req.params);
     await app.orders.cancelUnpaid(req.seller!.id, id, req.account!.id);
+    return reply.code(204).send();
+  });
+
+  app.post("/orders/:id/status", async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const { status } = parse(z.object({ status: z.enum(FULFILMENT_STEPS) }), req.body);
+    await app.orders.advance(req.seller!.id, id, status, req.account!.id);
     return reply.code(204).send();
   });
 }
