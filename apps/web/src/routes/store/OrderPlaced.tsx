@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { formatCedis, formatGhanaPhone, type PlacedOrder } from "@kiosk/shared";
+import { formatCedis, formatGhanaPhone, type PlacedOrder } from "@beavance/shared";
 import { api, RequestError } from "../../lib/api.ts";
 import { Button } from "../../components/ui.tsx";
 import { ReceiptCard, ReceiptRow, ReceiptTotal, TearLine } from "./Receipt.tsx";
 import { useStore } from "./StoreShell.tsx";
 
-const payKey = (code: string) => `kiosk.pay.${code}`;
+const payKey = (code: string) => `beavance.pay.${code}`;
 
 function minutesLeft(iso: string | null | undefined, now: number) {
   if (!iso) return null;
@@ -25,7 +25,7 @@ export function OrderPlaced() {
   const [search] = useSearchParams();
   const order = useMemo<PlacedOrder | null>(() => {
     try {
-      const raw = sessionStorage.getItem(`kiosk.order.${code}`);
+      const raw = sessionStorage.getItem(`beavance.order.${code}`);
       return raw ? (JSON.parse(raw) as PlacedOrder) : null;
     } catch {
       return null;

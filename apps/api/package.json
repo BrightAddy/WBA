@@ -1,5 +1,5 @@
 {
-  "name": "@kiosk/api",
+  "name": "@beavance/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "@fastify/multipart": "^10.1.9",
     "@fastify/rate-limit": "^10.3.0",
     "@fastify/static": "^10.1.12",
-    "@kiosk/shared": "workspace:*",
+    "@beavance/shared": "workspace:*",
     "drizzle-orm": "^0.44.0",
     "fastify": "^5.6.0",
     "pg": "^8.16.0",

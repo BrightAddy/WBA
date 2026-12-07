@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { thumbHashToDataURL } from "thumbhash";
-import type { ImageDto } from "@kiosk/shared";
+import type { ImageDto } from "@beavance/shared";
 
 const decode = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 

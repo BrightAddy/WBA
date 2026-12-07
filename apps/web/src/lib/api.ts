@@ -21,7 +21,7 @@ import type {
   QuoteResponse,
   SellerOrderDto,
   ZoneInput,
-} from "@kiosk/shared";
+} from "@beavance/shared";
 
 export class RequestError extends Error {
   constructor(

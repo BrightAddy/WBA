@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { formatCedis, type ProductListItem, type ProductStatus } from "@kiosk/shared";
+import { formatCedis, type ProductListItem, type ProductStatus } from "@beavance/shared";
 import { api } from "../../lib/api.ts";
 import { Thumb } from "../../components/Thumb.tsx";
 import { Page } from "./Layout.tsx";

@@ -5,7 +5,7 @@ import helmet from "@fastify/helmet";
 import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
-import type { ApiError } from "@kiosk/shared";
+import type { ApiError } from "@beavance/shared";
 import type { Env } from "./env.ts";
 import type { Db } from "./db/client.ts";
 import { AppError } from "./lib/errors.ts";

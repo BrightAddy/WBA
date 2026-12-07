@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { and, asc, count, desc, eq, gte, sql } from "drizzle-orm";
 import type { PaymentsService } from "../payments/service.ts";
-import { formatCedis, STORE_MENTION, type PlacedOrder } from "@kiosk/shared";
+import { formatCedis, STORE_MENTION, type PlacedOrder } from "@beavance/shared";
 import type { Env } from "../../env.ts";
 import type { Db } from "../../db/client.ts";
 import { blocklist, conversations, customers, messages, sellers } from "../../db/schema.ts";
@@ -156,7 +156,7 @@ export function createBotService(deps: {
       await say(
         null,
         msg.from,
-        "Hi! 👋 I help shoppers on Kiosk. To chat with a store, open the store's link or tap its WhatsApp button, and I'll pick up from there.",
+        "Hi! 👋 I help shoppers on Beavance. To chat with a store, open the store's link or tap its WhatsApp button, and I'll pick up from there.",
       );
       return;
     }

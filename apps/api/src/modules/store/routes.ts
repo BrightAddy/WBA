@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { checkoutSchema, quoteInputSchema } from "@kiosk/shared";
+import { checkoutSchema, quoteInputSchema } from "@beavance/shared";
 import { fromZod } from "../../lib/errors.ts";
 
 const slugParam = z.object({ slug: z.string().min(1).max(40) });

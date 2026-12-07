@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { onboardingSchema, slugSchema } from "@kiosk/shared";
+import { onboardingSchema, slugSchema } from "@beavance/shared";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { sellers } from "../../db/schema.ts";

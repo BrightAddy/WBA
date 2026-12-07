@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type CSSProperties, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { BRAND, onboardingSchema, slugify, validateSlug } from "@kiosk/shared";
+import { BRAND, onboardingSchema, slugify, validateSlug } from "@beavance/shared";
 import { api, RequestError } from "../lib/api.ts";
 import { meKey } from "../lib/session.ts";
 import { Button, Field } from "../components/ui.tsx";

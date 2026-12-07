@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One command to run Kiosk locally on macOS or Linux:
+# One command to run Beavance locally on macOS or Linux:
 #   ./scripts/dev.sh
 # Starts Postgres in Docker, writes apps/api/.env on first run,
 # installs dependencies, applies migrations and starts the API and web app.
@@ -30,7 +30,7 @@ PORT=5432
 if lsof -iTCP:5432 -sTCP:LISTEN >/dev/null 2>&1 && ! docker compose ps --status running db 2>/dev/null | grep -q db; then
   PORT=5433
 fi
-export KIOSK_DB_PORT=$PORT
+export BEAVANCE_DB_PORT=$PORT
 say "Starting Postgres on port $PORT"
 docker compose up -d db >/dev/null
 for _ in $(seq 1 40); do
@@ -58,7 +58,7 @@ pnpm db:migrate
 
 cat <<EOF
 
-  Kiosk is starting.
+  Beavance is starting.
   Open  http://localhost:5173  in your browser.
   Sign in with any Ghana number. With no WhatsApp keys set, the
   6-digit login code is printed below in the API log, and so are

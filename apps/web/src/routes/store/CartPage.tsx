@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { checkoutSchema, formatCedis, type CheckoutInput, type QuoteLine } from "@kiosk/shared";
+import { checkoutSchema, formatCedis, type CheckoutInput, type QuoteLine } from "@beavance/shared";
 import { api, RequestError } from "../../lib/api.ts";
 import { useCart } from "../../lib/cart.ts";
 import { uuid } from "../../lib/uuid.ts";
@@ -11,7 +11,7 @@ import { ArrowLeft, Minus, Plus, Trash } from "../../components/icons.tsx";
 import { ReceiptCard, ReceiptRow, ReceiptTotal, TearLine } from "./Receipt.tsx";
 import { useStore } from "./StoreShell.tsx";
 
-const CONTACT_KEY = "kiosk.contact.v1";
+const CONTACT_KEY = "beavance.contact.v1";
 type Contact = { name?: string; phone?: string };
 const loadContact = (): Contact => {
   try {
@@ -81,7 +81,7 @@ export function CartPage() {
     mutationFn: (input: CheckoutInput) => api.placeOrder(slug, input),
     onSuccess: async (order) => {
       try {
-        sessionStorage.setItem(`kiosk.order.${order.code}`, JSON.stringify(order));
+        sessionStorage.setItem(`beavance.order.${order.code}`, JSON.stringify(order));
         localStorage.setItem(CONTACT_KEY, JSON.stringify({ name: order.customerName, phone }));
       } catch {
         /* storage blocked: the confirmation page falls back to just the code */
@@ -93,7 +93,7 @@ export function CartPage() {
       try {
         const p = await api.payOrder(slug, order.code);
         try {
-          sessionStorage.setItem(`kiosk.pay.${order.code}`, p.reference);
+          sessionStorage.setItem(`beavance.pay.${order.code}`, p.reference);
         } catch {
           /* the return URL carries the reference anyway */
         }

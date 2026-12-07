@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { MAX_CART_LINES, MAX_LINE_QTY } from "@kiosk/shared";
+import { MAX_CART_LINES, MAX_LINE_QTY } from "@beavance/shared";
 
 /**
  * The cart lives on the customer's phone, per store. Titles and prices here are
@@ -15,7 +15,7 @@ export type CartLine = {
   unitPricePesewas: number;
 };
 
-const keyFor = (slug: string) => `kiosk.cart.v1.${slug.toLowerCase()}`;
+const keyFor = (slug: string) => `beavance.cart.v1.${slug.toLowerCase()}`;
 
 // localStorage can throw (private mode, blocked storage). Fall back to memory.
 const memory = new Map<string, string>();
@@ -75,7 +75,7 @@ function write(slug: string, lines: CartLine[]) {
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("storage", (e) => e.key?.startsWith("kiosk.cart.v1.") && emit());
+  window.addEventListener("storage", (e) => e.key?.startsWith("beavance.cart.v1.") && emit());
 }
 
 const subscribe = (cb: () => void) => {

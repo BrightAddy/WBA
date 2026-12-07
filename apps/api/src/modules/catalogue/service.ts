@@ -6,7 +6,7 @@ import {
   type ProductListItem,
   type ProductStatus,
   type productInputSchema,
-} from "@kiosk/shared";
+} from "@beavance/shared";
 import type { z } from "zod";
 import type { Db } from "../../db/client.ts";
 import { productImages, products, productVariants } from "../../db/schema.ts";

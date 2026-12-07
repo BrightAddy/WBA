@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate, useOutletContext } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { formatGhanaPhone, type MeResponse } from "@kiosk/shared";
+import { formatGhanaPhone, type MeResponse } from "@beavance/shared";
 import { api } from "../../lib/api.ts";
 import { meKey } from "../../lib/session.ts";
 import { Button, Wordmark } from "../../components/ui.tsx";

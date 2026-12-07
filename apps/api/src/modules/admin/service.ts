@@ -1,5 +1,5 @@
 import { desc, eq, inArray, sql } from "drizzle-orm";
-import type { AdminSellerDto, AdminSellerFilter } from "@kiosk/shared";
+import type { AdminSellerDto, AdminSellerFilter } from "@beavance/shared";
 import type { Db } from "../../db/client.ts";
 import { accounts, auditLog, deliveryZones, orders, products, sellers } from "../../db/schema.ts";
 import { AppError, conflict } from "../../lib/errors.ts";

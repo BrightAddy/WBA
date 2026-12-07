@@ -24,7 +24,7 @@ describe("OTP sign-in", () => {
 
     const v = await post(t.app, "/api/auth/otp/verify", { challengeId, code });
     expect(v.statusCode).toBe(200);
-    const cookie = v.cookies.find((c) => c.name === "kiosk_session")!;
+    const cookie = v.cookies.find((c) => c.name === "beavance_session")!;
     expect(cookie.httpOnly).toBe(true);
     expect(cookie.sameSite).toBe("Lax");
 
@@ -40,7 +40,7 @@ describe("OTP sign-in", () => {
     expect(row!.codeHash).not.toContain(code);
 
     const v = await post(t.app, "/api/auth/otp/verify", { challengeId: r.json().challengeId, code });
-    const token = v.cookies.find((c) => c.name === "kiosk_session")!.value;
+    const token = v.cookies.find((c) => c.name === "beavance_session")!.value;
     const rows = await t.db.select().from(sessions);
     expect(rows).toHaveLength(1);
     expect(rows[0]!.tokenHash).not.toBe(token);

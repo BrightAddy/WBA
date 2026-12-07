@@ -34,7 +34,7 @@ export async function setupTestApp(opts: { assistant?: Assistant; env?: Record<s
   });
   const { db, pool } = createDb(TEST_DB_URL);
   const sender = new MemoryOtpSender();
-  const storage = new LocalStorage(mkdtempSync(join(tmpdir(), "kiosk-media-")));
+  const storage = new LocalStorage(mkdtempSync(join(tmpdir(), "beavance-media-")));
   const notifier = new MemoryOrderNotifier();
   const chat = new MemoryChatClient();
   const customer = new MemoryCustomerNotifier();
@@ -72,8 +72,8 @@ export function post(app: FastifyInstance, url: string, body: unknown, cookie?: 
 }
 
 export function cookieFrom(res: { cookies: { name: string; value: string }[] }) {
-  const c = res.cookies.find((c) => c.name === "kiosk_session");
-  return c ? `kiosk_session=${c.value}` : undefined;
+  const c = res.cookies.find((c) => c.name === "beavance_session");
+  return c ? `beavance_session=${c.value}` : undefined;
 }
 
 /** Full sign-in through the real endpoints; returns the session cookie. */
@@ -108,7 +108,7 @@ export function makeJpeg(width = 1200, height = 900, orientation?: number) {
 }
 
 export function multipart(file: Buffer, filename = "photo.jpg", contentType = "image/jpeg") {
-  const boundary = "----kiosktest" + Math.random().toString(16).slice(2);
+  const boundary = "----beavancetest" + Math.random().toString(16).slice(2);
   const head = Buffer.from(
     `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${contentType}\r\n\r\n`,
   );

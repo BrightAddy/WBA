@@ -10,7 +10,7 @@ import {
   zonesInputSchema,
   type DeliveryConfigDto,
   type ZoneInput,
-} from "@kiosk/shared";
+} from "@beavance/shared";
 import { api, RequestError } from "../../lib/api.ts";
 import { useUnsavedGuard } from "../../lib/use-unsaved-guard.ts";
 import { Button, Field } from "../../components/ui.tsx";

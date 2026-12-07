@@ -8,5 +8,5 @@ export default defineConfig({
   clean: true,
   splitting: false,
   // The shared package ships TypeScript source, so bundle it in.
-  noExternal: ["@kiosk/shared"],
+  noExternal: ["@beavance/shared"],
 });

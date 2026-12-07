@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { checkoutSchema, formatCedis, MAX_LINE_QTY, type PublicStore } from "@kiosk/shared";
+import { checkoutSchema, formatCedis, MAX_LINE_QTY, type PublicStore } from "@beavance/shared";
 import type { Db } from "../../db/client.ts";
 import { conversations, type OrderDraft } from "../../db/schema.ts";
 import type { StoreService } from "../store/service.ts";

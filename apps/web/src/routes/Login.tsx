@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { formatGhanaPhone, normalizeGhanaPhone } from "@kiosk/shared";
+import { formatGhanaPhone, normalizeGhanaPhone } from "@beavance/shared";
 import { api, RequestError } from "../lib/api.ts";
 import { meKey } from "../lib/session.ts";
 import { withTransition } from "../lib/transition.ts";

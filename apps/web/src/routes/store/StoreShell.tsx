@@ -1,7 +1,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { Link, Outlet, useLocation, useOutletContext, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { formatCedis, readableInk, type PublicStore, type StoreTheme } from "@kiosk/shared";
+import { formatCedis, readableInk, type PublicStore, type StoreTheme } from "@beavance/shared";
 import { api, RequestError } from "../../lib/api.ts";
 import { useCart } from "../../lib/cart.ts";
 import { BagIcon } from "../../components/icons.tsx";
@@ -34,7 +34,7 @@ export function StoreShell() {
   useEffect(() => {
     if (q.data) document.title = q.data.name;
     return () => {
-      document.title = "Kiosk";
+      document.title = "Beavance";
     };
   }, [q.data]);
 

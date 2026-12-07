@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { BRAND } from "@kiosk/shared";
+import { BRAND } from "@beavance/shared";
 import type { accounts } from "../db/schema.ts";
 import { forbidden, unauthorized } from "../lib/errors.ts";
 import { setSessionCookie } from "../lib/session-cookie.ts";

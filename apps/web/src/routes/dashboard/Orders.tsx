@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { formatCedis, formatGhanaPhone, type FulfilmentStep, type SellerOrderDto } from "@kiosk/shared";
+import { formatCedis, formatGhanaPhone, type FulfilmentStep, type SellerOrderDto } from "@beavance/shared";
 import { api, RequestError } from "../../lib/api.ts";
 import { Button } from "../../components/ui.tsx";
 import { Page } from "./Layout.tsx";

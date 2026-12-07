@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { BRAND, otpRequestSchema, otpVerifySchema, type MeResponse } from "@kiosk/shared";
+import { BRAND, otpRequestSchema, otpVerifySchema, type MeResponse } from "@beavance/shared";
 import { eq } from "drizzle-orm";
 import { sellers } from "../../db/schema.ts";
 import { fromZod } from "../../lib/errors.ts";

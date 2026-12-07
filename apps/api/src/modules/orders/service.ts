@@ -1,5 +1,5 @@
 import { desc, eq, and, inArray } from "drizzle-orm";
-import type { FulfilmentStep, SellerOrderDto } from "@kiosk/shared";
+import type { FulfilmentStep, SellerOrderDto } from "@beavance/shared";
 import type { Db } from "../../db/client.ts";
 import { orderEvents, orderItems, orders, sellers } from "../../db/schema.ts";
 import { AppError } from "../../lib/errors.ts";

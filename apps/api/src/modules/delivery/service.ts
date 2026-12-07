@@ -1,5 +1,5 @@
 import { asc, eq, inArray, sql } from "drizzle-orm";
-import type { deliverySettingsSchema, DeliveryConfigDto, zonesInputSchema } from "@kiosk/shared";
+import type { deliverySettingsSchema, DeliveryConfigDto, zonesInputSchema } from "@beavance/shared";
 import type { z } from "zod";
 import type { Db } from "../../db/client.ts";
 import { deliveryZones, sellers } from "../../db/schema.ts";

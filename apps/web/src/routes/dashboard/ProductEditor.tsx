@@ -12,7 +12,7 @@ import {
   type ProductDto,
   type ProductInput,
   type SizeSystem,
-} from "@kiosk/shared";
+} from "@beavance/shared";
 import { api, RequestError, uploadImage } from "../../lib/api.ts";
 import { prepareImage } from "../../lib/image-prep.ts";
 import { useUnsavedGuard } from "../../lib/use-unsaved-guard.ts";

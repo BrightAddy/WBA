@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { formatCedis, type PublicProductCard } from "@kiosk/shared";
+import { formatCedis, type PublicProductCard } from "@beavance/shared";
 import { Thumb } from "../../components/Thumb.tsx";
 import { Pin, Search, Truck } from "../../components/icons.tsx";
 import { useStore } from "./StoreShell.tsx";
@@ -133,7 +133,7 @@ export function StoreHome() {
       )}
 
       <footer className="border-t border-line py-8 text-sm text-faint">
-        Sold by {store.name}. Storefront by <span className="font-display font-bold text-muted">kiosk</span>.
+        Sold by {store.name}. Storefront by <span className="font-display font-bold text-muted">beavance</span>.
       </footer>
     </main>
   );

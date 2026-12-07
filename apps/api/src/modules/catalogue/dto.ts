@@ -1,4 +1,4 @@
-import { IMAGE_WIDTHS, type Category, type ImageDto, type ProductDto, type VariantDto } from "@kiosk/shared";
+import { IMAGE_WIDTHS, type Category, type ImageDto, type ProductDto, type VariantDto } from "@beavance/shared";
 import type { productImages, products, productVariants } from "../../db/schema.ts";
 import type { Storage } from "../../lib/storage.ts";
 

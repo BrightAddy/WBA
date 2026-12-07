@@ -1,6 +1,6 @@
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
-import { formatCedis } from "@kiosk/shared";
+import { formatCedis } from "@beavance/shared";
 import type { Db } from "../../db/client.ts";
 import { conversations, messages, orders } from "../../db/schema.ts";
 import type { CustomerNotifier, OrderUpdateKind } from "../../lib/whatsapp.ts";

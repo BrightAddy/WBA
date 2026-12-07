@@ -56,7 +56,7 @@ function Gate() {
 }
 
 const router = createBrowserRouter([
-  // Public storefronts live at the root: kiosk.app/<slug>. Static app routes below
+  // Public storefronts live at the root: beavance.com/<slug>. Static app routes below
   // outrank "/:slug", and RESERVED_SLUGS keeps stores from taking those names.
   {
     path: "/:slug",

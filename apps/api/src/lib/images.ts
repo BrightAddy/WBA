@@ -1,6 +1,6 @@
 import sharp, { type Metadata } from "sharp";
 import { rgbaToThumbHash } from "thumbhash";
-import { IMAGE_WIDTHS } from "@kiosk/shared";
+import { IMAGE_WIDTHS } from "@beavance/shared";
 import { badRequest } from "./errors.ts";
 
 export const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;

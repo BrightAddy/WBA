@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { storeUrl } from "@kiosk/shared";
+import { storeUrl } from "@beavance/shared";
 import { api } from "../../lib/api.ts";
 import { Button } from "../../components/ui.tsx";
 import { useSellerMe } from "./Layout.tsx";

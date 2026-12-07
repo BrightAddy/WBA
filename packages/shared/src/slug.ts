@@ -4,7 +4,7 @@ export const RESERVED_SLUGS = new Set([
   "dashboard", "seller", "sellers", "store", "stores", "shop", "shops", "discover",
   "explore", "search", "cart", "checkout", "order", "orders", "pay", "payment",
   "payments", "webhook", "webhooks", "help", "support", "terms", "privacy", "about",
-  "pricing", "blog", "static", "assets", "kiosk", "www", "mail", "status", "settings",
+  "pricing", "blog", "static", "assets", "beavance", "kiosk", "www", "mail", "status", "settings",
 ]);
 
 export const SLUG_MIN = 3;

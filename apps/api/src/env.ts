@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { normalizeGhanaPhone } from "@kiosk/shared";
+import { normalizeGhanaPhone } from "@beavance/shared";
 
 const schema = z
   .object({
@@ -34,8 +34,8 @@ const schema = z
       ),
     WHATSAPP_TOKEN: z.string().optional().default(""),
     WHATSAPP_PHONE_NUMBER_ID: z.string().optional().default(""),
-    WHATSAPP_OTP_TEMPLATE: z.string().default("kiosk_login_code"),
-    WHATSAPP_ORDER_TEMPLATE: z.string().default("kiosk_new_order"),
+    WHATSAPP_OTP_TEMPLATE: z.string().default("beavance_login_code"),
+    WHATSAPP_ORDER_TEMPLATE: z.string().default("beavance_new_order"),
     WHATSAPP_OTP_TEMPLATE_LANG: z.string().default("en"),
     WHATSAPP_GRAPH_VERSION: z.string().default("v23.0"),
     /** Meta app secret; signs every webhook call (X-Hub-Signature-256). */
@@ -49,7 +49,7 @@ const schema = z
       .transform((v) => (v?.trim() ? v.trim() : undefined))
       .pipe(z.string().regex(/^\d{8,15}$/, "digits only, e.g. 233201234567").optional()),
     /** Template for order progress messages sent outside the 24h window. Body: order code, store name, status line. */
-    WHATSAPP_STATUS_TEMPLATE: z.string().default("kiosk_order_update"),
+    WHATSAPP_STATUS_TEMPLATE: z.string().default("beavance_order_update"),
     /** Paystack secret key (sk_test_… or sk_live_…). Signs webhooks and authorises API calls. Blank = local dev gateway. */
     PAYSTACK_SECRET_KEY: z.string().optional().default(""),
     /** How long an unpaid order holds its stock before it is cancelled and restocked. */

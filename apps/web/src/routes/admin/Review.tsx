@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { formatGhanaPhone, type AdminSellerDto, type AdminSellerFilter } from "@kiosk/shared";
+import { formatGhanaPhone, type AdminSellerDto, type AdminSellerFilter } from "@beavance/shared";
 import { api, RequestError } from "../../lib/api.ts";
 import { Button } from "../../components/ui.tsx";
 

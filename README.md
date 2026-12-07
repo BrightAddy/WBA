@@ -1,6 +1,6 @@
-# Kiosk
+# Beavance
 
-Storefronts and a shared WhatsApp assistant for online sellers in Ghana. "Kiosk" is a placeholder name; rename it in `packages/shared/src/brand.ts`.
+Storefronts and a shared WhatsApp assistant for online sellers in Ghana. Brand name, domain and cookie names live in `packages/shared/src/brand.ts`. The local Postgres user and database are still called `kiosk` (internal only, left alone so existing local data keeps working).
 
 ## Layout
 

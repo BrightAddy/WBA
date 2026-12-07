@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { FULFILMENT_STEPS, deliverySettingsSchema, productInputSchema, productStatusSchema, zonesInputSchema } from "@kiosk/shared";
+import { FULFILMENT_STEPS, deliverySettingsSchema, productInputSchema, productStatusSchema, zonesInputSchema } from "@beavance/shared";
 import { AppError, badRequest, fromZod } from "../../lib/errors.ts";
 import { MAX_UPLOAD_BYTES } from "../../lib/images.ts";
 import { requireAuth } from "../../plugins/auth.ts";

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { formatCedis, LOW_STOCK_AT, MAX_LINE_QTY, variantLabel, type PublicProduct, type PublicVariant } from "@kiosk/shared";
+import { formatCedis, LOW_STOCK_AT, MAX_LINE_QTY, variantLabel, type PublicProduct, type PublicVariant } from "@beavance/shared";
 import { api, RequestError } from "../../lib/api.ts";
 import { useCart } from "../../lib/cart.ts";
 import { Button } from "../../components/ui.tsx";

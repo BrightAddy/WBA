@@ -15,7 +15,7 @@ import {
   type QuoteLine,
   type QuoteResponse,
   type checkoutSchema,
-} from "@kiosk/shared";
+} from "@beavance/shared";
 import type { z } from "zod";
 import type { Db } from "../../db/client.ts";
 import {

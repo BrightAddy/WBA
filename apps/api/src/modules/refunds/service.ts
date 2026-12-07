@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import type { AdminRefundCandidateDto, AdminRefundDto } from "@kiosk/shared";
+import type { AdminRefundCandidateDto, AdminRefundDto } from "@beavance/shared";
 import type { FastifyBaseLogger } from "fastify";
 import type { Db } from "../../db/client.ts";
 import { auditLog, orderEvents, orders, paymentEvents, refunds, sellers } from "../../db/schema.ts";

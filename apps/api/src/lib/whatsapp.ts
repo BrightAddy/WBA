@@ -1,5 +1,5 @@
 import type { FastifyBaseLogger } from "fastify";
-import { formatCedis, maskPhone } from "@kiosk/shared";
+import { formatCedis, maskPhone } from "@beavance/shared";
 import type { Env } from "../env.ts";
 
 /** Anything that can deliver a login code. Swappable for tests and dev. */

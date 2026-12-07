@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { BRAND } from "@kiosk/shared";
+import { BRAND } from "@beavance/shared";
 
 export function setSessionCookie(app: FastifyInstance, reply: FastifyReply, token: string, expires: Date) {
   reply.setCookie(BRAND.sessionCookie, token, {

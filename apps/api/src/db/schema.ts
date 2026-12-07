@@ -1,5 +1,5 @@
 /**
- * Kiosk data model.
+ * Beavance data model.
  *
  * Conventions
  * - Money is integer pesewas (`*_pesewas`). No floats, no numeric->string casts.
@@ -8,7 +8,7 @@
  * - Every status change on an order is appended to order_events.
  */
 import { sql } from "drizzle-orm";
-import type { StoreTheme } from "@kiosk/shared";
+import type { StoreTheme } from "@beavance/shared";
 import {
   boolean,
   check,

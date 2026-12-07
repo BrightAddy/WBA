@@ -18,11 +18,11 @@ const sender = new MemoryOtpSender();
 let kofi: string;
 
 beforeAll(async () => {
-  const dist = mkdtempSync(join(tmpdir(), "kiosk-dist-"));
-  writeFileSync(join(dist, "index.html"), `<!doctype html><html><head><title>Kiosk</title></head><body><div id="root"></div></body></html>`);
+  const dist = mkdtempSync(join(tmpdir(), "beavance-dist-"));
+  writeFileSync(join(dist, "index.html"), `<!doctype html><html><head><title>Beavance</title></head><body><div id="root"></div></body></html>`);
   writeFileSync(join(dist, "favicon.svg"), "<svg/>");
   const env = loadEnv({
-    NODE_ENV: "test", DATABASE_URL: URL_, WEB_ORIGIN: ORIGIN, PUBLIC_URL: "https://kiosk.test",
+    NODE_ENV: "test", DATABASE_URL: URL_, WEB_ORIGIN: ORIGIN, PUBLIC_URL: "https://beavance.test",
     OTP_SECRET: "test-secret-test-secret-test-secret-xx", WEB_DIST: dist,
   });
   ({ db, pool } = createDb(URL_));
@@ -48,8 +48,8 @@ describe("link previews", () => {
     expect(r.statusCode).toBe(200);
     expect(r.headers["content-type"]).toContain("text/html");
     expect(r.body).toContain("<title>kofi-thrift</title>");
-    expect(r.body).toContain('og:url" content="https://kiosk.test/kofi-thrift"');
-    expect(r.body).toMatch(/og:image" content="https:\/\/kiosk\.test\/media\/products\/[^"]+\/720\.webp"/);
+    expect(r.body).toContain('og:url" content="https://beavance.test/kofi-thrift"');
+    expect(r.body).toMatch(/og:image" content="https:\/\/beavance\.test\/media\/products\/[^"]+\/720\.webp"/);
     expect(r.body).toContain("&lt;b&gt;finds&lt;/b&gt; &quot;Accra&quot;");
     expect(r.body).not.toContain("<b>finds</b>");
   });

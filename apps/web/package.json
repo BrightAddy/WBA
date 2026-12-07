@@ -1,5 +1,5 @@
 {
-  "name": "@kiosk/web",
+  "name": "@beavance/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/instrument-sans": "^5.3.0",
-    "@kiosk/shared": "workspace:*",
+    "@beavance/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

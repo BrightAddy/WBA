@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { refundRequestSchema, suspendSchema } from "@kiosk/shared";
+import { refundRequestSchema, suspendSchema } from "@beavance/shared";
 import { fromZod } from "../../lib/errors.ts";
 import { requireAdmin } from "../../plugins/auth.ts";
 

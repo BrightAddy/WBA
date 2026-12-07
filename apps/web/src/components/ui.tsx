@@ -75,7 +75,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
 export function Wordmark() {
   return (
     <span className="font-display text-xl font-extrabold tracking-[-0.04em]">
-      kiosk<span className="text-accent">.</span>
+      beavance<span className="text-accent">.</span>
     </span>
   );
 }
