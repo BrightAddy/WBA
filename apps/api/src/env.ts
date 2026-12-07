@@ -43,7 +43,11 @@ const schema = z
     /** Any string you choose; Meta echoes it when you register the webhook URL. */
     WHATSAPP_VERIFY_TOKEN: z.string().optional().default(""),
     /** The shared bot number in international digits (233201234567), for wa.me links. */
-    WHATSAPP_BOT_NUMBER: z.string().regex(/^\d{8,15}$/, "digits only, e.g. 233201234567").optional(),
+    WHATSAPP_BOT_NUMBER: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined))
+      .pipe(z.string().regex(/^\d{8,15}$/, "digits only, e.g. 233201234567").optional()),
     /** Template for order progress messages sent outside the 24h window. Body: order code, store name, status line. */
     WHATSAPP_STATUS_TEMPLATE: z.string().default("kiosk_order_update"),
     /** Paystack secret key (sk_test_… or sk_live_…). Signs webhooks and authorises API calls. Blank = local dev gateway. */
