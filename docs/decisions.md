@@ -5,7 +5,7 @@ Recorded at M0 (Day 6). Owner answered "recommended for all". Where the plan gav
 | # | Decision | Value | Status |
 |---|---|---|---|
 | D1 | Payout model | Platform fee percent: **5% pilot default** (confirm; Paystack's own charge comes out of this, check it against the live rate card). Seller paid after delivery (or pickup collected) plus **48 h hold**, only with no open dispute or refund. Payout method: **manual MoMo transfer** at first, Paystack Transfers later. | Fee % to confirm before Day 8 |
-| D2 | Name | **Rename Kiosk to Beavance now**, as one separate commit before WhatsApp templates are submitted. Templates become `beavance_login_code`, `beavance_new_order`, `beavance_order_update`. | Approved; do on Day 6 |
+| D2 | Name | **Rename Kiosk to Beavance now**, as one separate commit before WhatsApp templates are submitted. Templates become `beavance_login_code`, `beavance_new_order`, `beavance_order_update`. | **Done** (rename commit). Local Postgres user and db stay `kiosk` (internal). Domain in `brand.ts` is the placeholder `beavance.com` until the real domain is bought. |
 | D3 | Seller review | **Owner reviews proof by hand** for the first sellers. | Approved |
 | D4 | Hosting | Budget to confirm. Expect a small app host plus managed Postgres with daily backups and Cloudflare R2; plan for a low monthly cost, owner sets the ceiling. | Ceiling to confirm before Day 17 |
 | D5 | Pilot size | **5 sellers, 50 orders** total, raised weekly. | Approved |
